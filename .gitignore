@@ -1,0 +1,12 @@
+bin/
+obj/
+dist/
+*.user
+*.pfx
+*.dat
+*.bak
+client_secret*.json
+credentials*.json
+tokens/
+profiles/
+.vs/

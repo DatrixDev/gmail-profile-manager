@@ -102,7 +102,7 @@ internal static class SelfTests
                 var ready = await BrowserSession.Evaluate(tab.Socket,"document.readyState");
                 if (ready.GetString() == "complete") break; await Task.Delay(100);
             }
-            var result = await BrowserSession.Evaluate(tab.Socket,BrowserSession.FillScript(url,new() { ["input[name='firstName']"] = "An", ["input[name='lastName']"] = "Nguyễn", ["input[name='username']"] = "sample", ["input[name='password']"] = "excluded" }));
+            var result = await BrowserSession.Evaluate(tab.Socket,BrowserSession.FillScript(url,new() { ["input[name='firstName']"] = "An", ["input[name='lastName']"] = "Nguyễn", ["input[name='username']"] = "sample", ["input[name='password']"] = "excluded" }), diagnostics: true);
             Check(result.GetProperty("done").GetArrayLength() == 3 && result.GetProperty("missing").GetArrayLength() == 1,"Fill only visible text fields");
             var verify = await BrowserSession.Evaluate(tab.Socket,"({first:document.querySelector('[name=firstName]').value,last:document.querySelector('[name=lastName]').value,submitted:window.submitted,pass:document.querySelector('[name=password]').value})");
             Check(verify.GetProperty("first").GetString() == "An" && verify.GetProperty("last").GetString() == "Nguyễn" &&

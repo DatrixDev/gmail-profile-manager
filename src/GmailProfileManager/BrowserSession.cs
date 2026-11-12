@@ -83,7 +83,7 @@ public sealed class BrowserSession : IDisposable
         return doc.RootElement.EnumerateArray().Where(t => t.GetProperty("type").GetString() == "page")
             .Select(t => (t.GetProperty("id").GetString()!, t.GetProperty("title").GetString() ?? "", t.GetProperty("url").GetString() ?? "", t.GetProperty("webSocketDebuggerUrl").GetString()!)).ToList();
     }
-    public static async Task<JsonElement> Evaluate(string socket, string expression)
+    public static async Task<JsonElement> Evaluate(string socket, string expression, bool diagnostics = false)
     {
         var uri = new Uri(socket);
         if (uri.Scheme != "ws" || !uri.IsLoopback) throw new ArgumentException("Chỉ kết nối điều khiển trên máy này.");
@@ -109,7 +109,7 @@ public sealed class BrowserSession : IDisposable
             if (!root.TryGetProperty("id", out var id) || id.GetInt32() != 1) continue;
             if (root.TryGetProperty("error", out _)) throw new IOException("Không thực hiện được thao tác trong tab.");
             var data = root.GetProperty("result");
-            if (data.TryGetProperty("exceptionDetails", out _)) throw new IOException("Trang không cho điền hoặc selector không hợp lệ.");
+            if (data.TryGetProperty("exceptionDetails", out var details)) throw new IOException(diagnostics ? details.GetRawText() : "Trang không cho điền hoặc selector không hợp lệ.");
             return data.GetProperty("result").TryGetProperty("value", out var value) ? value.Clone() : JsonSerializer.SerializeToElement<object?>(null);
         }
     }

@@ -33,7 +33,7 @@ public sealed class MainForm : Form
         BuildProfiles(); BuildProxies(); BuildMail(); BuildSettings();
         profileSearch.TextChanged += (_,_) => RefreshProfiles();
         refresh.Tick += (_,_) => RefreshProfiles(); refresh.Start();
-        FormClosing += Closing;
+        FormClosing += HandleClosing;
         RefreshProfiles(); RefreshProxies(); RefreshAccounts();
         Log("Sẵn sàng. Tạo profile hoặc nhập CSV để bắt đầu.");
     }
@@ -346,7 +346,7 @@ public sealed class MainForm : Form
         Save(); RefreshProfiles(); RefreshProxies(); RefreshAccounts(); Log("Đã khôi phục dữ liệu.");
     }
     private bool closing;
-    private async void Closing(object? sender, FormClosingEventArgs e)
+    private async void HandleClosing(object? sender, FormClosingEventArgs e)
     {
         if (closing) return;
         if (mailBusy) { e.Cancel = true; MessageBox.Show(this,"Hãy hoàn tất hoặc chờ thao tác OAuth/Gmail hết thời gian trước khi thoát."); return; }

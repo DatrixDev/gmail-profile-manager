@@ -97,11 +97,16 @@ internal static class SelfTests
         try
         {
             await session.Ready(); var tabs = await session.Tabs(); var tab = tabs.First(t => t.Url == url);
-            for (int i=0;i<50;i++)
+            bool loaded = false;
+            string actual = "";
+            for (int i=0;i<150;i++)
             {
-                var ready = await BrowserSession.Evaluate(tab.Socket,"document.readyState");
-                if (ready.GetString() == "complete") break; await Task.Delay(100);
+                var ready = await BrowserSession.Evaluate(tab.Socket,"({url:location.href,ready:document.readyState,hasInput:!!document.querySelector('[name=firstName]')})");
+                actual = ready.GetProperty("url").GetString() ?? "";
+                if (actual == url && ready.GetProperty("ready").GetString() == "complete" && ready.GetProperty("hasInput").GetBoolean()) { loaded = true; break; }
+                await Task.Delay(100);
             }
+            Check(loaded,"Fixture loaded at exact URL. Expected " + url + "; actual " + actual);
             var result = await BrowserSession.Evaluate(tab.Socket,BrowserSession.FillScript(url,new() { ["input[name='firstName']"] = "An", ["input[name='lastName']"] = "Nguyễn", ["input[name='username']"] = "sample", ["input[name='password']"] = "excluded" }), diagnostics: true);
             Check(result.GetProperty("done").GetArrayLength() == 3 && result.GetProperty("missing").GetArrayLength() == 1,"Fill only visible text fields");
             var verify = await BrowserSession.Evaluate(tab.Socket,"({first:document.querySelector('[name=firstName]').value,last:document.querySelector('[name=lastName]').value,submitted:window.submitted,pass:document.querySelector('[name=password]').value})");
